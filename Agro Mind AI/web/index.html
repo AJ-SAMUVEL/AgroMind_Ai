@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agro Mind AI - Advanced Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #10b981;
+            /* Emerald 500 */
+            --primary-light: #34d399;
+            --primary-hover: #059669;
+            --bg-dark: #0f172a;
+            /* Slate 900 */
+            --sidebar-bg: rgba(15, 23, 42, 0.95);
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --card-bg-hover: rgba(51, 65, 85, 0.8);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(16, 185, 129, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(5, 150, 105, 0.08), transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* --- Scrollbar --- */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1rem;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2.5rem;
+            padding: 0 1rem;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary-light);
+            border-left: 4px solid var(--primary);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* --- Main Content Area --- */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 3rem;
+            min-height: 100vh;
+            max-width: 1400px;
+        }
+
+        /* Page Display Logic */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #fff, #a7f3d0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* --- Shared UI Components --- */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            transition: var(--transition);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        /* --- Forms & Inputs --- */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input,
+        .input-group select {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.9rem 1.2rem;
+            border-radius: 10px;
+            color: white;
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px -8px var(--primary);
+        }
+
+        /* --- Specific Page Styles --- */
+        /* Page 1: ML Models */
+        .metric-card {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .metric-value {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: 'Outfit';
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Page 2 & 6: Simulation & Sustainability */
+        .sim-slider-container {
+            margin-bottom: 2rem;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            margin: 1rem 0;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .sim-results {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            margin-top: 2rem;
+        }
+
+        .sim-side {
+            text-align: center;
+            width: 45%;
+        }
+
+        .sim-vs {
+            font-weight: 800;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+        }
+
+        .sim-val {
+            font-size: 2rem;
+            color: #fff;
+            font-weight: 700;
+            font-family: 'Outfit';
+            text-transform: capitalize;
+        }
+
+        .sim-label {
+            color: var(--primary-light);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Page 6: Report Card */
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .report-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--text-muted);
+        }
+
+        .report-item.grade-A {
+            border-left-color: #10b981;
+        }
+
+        .report-item.grade-B {
+            border-left-color: #f59e0b;
+        }
+
+        .report-item.grade-C {
+            border-left-color: #f97316;
+        }
+
+        .report-item.grade-D {
+            border-left-color: #ef4444;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .report-grade {
+            font-weight: 800;
+            font-family: 'Outfit';
+        }
+
+        .grade-A .report-grade {
+            color: #10b981;
+        }
+
+        .grade-B .report-grade {
+            color: #f59e0b;
+        }
+
+        .grade-C .report-grade {
+            color: #f97316;
+        }
+
+        .grade-D .report-grade {
+            color: #ef4444;
+        }
+
+        .report-advice {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i>
+            Agro Mind AI
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="switchPage('page-model')">
+                <i class="fa-solid fa-brain"></i> 1. Model Explanation
+            </li>
+            <li class="nav-item" onclick="switchPage('page-rec')">
+                <i class="fa-solid fa-seedling"></i> 2. Crop Recommendation
+            </li>
+            <li class="nav-item" onclick="switchPage('page-yield')">
+                <i class="fa-solid fa-chart-line"></i> 3. Yield Prediction
+            </li>
+            <li class="nav-item" onclick="switchPage('page-rotation')">
+                <i class="fa-solid fa-rotate"></i> 4. Crop Rotation Planner
+            </li>
+            <li class="nav-item" onclick="switchPage('page-data')">
+                <i class="fa-solid fa-chart-pie"></i> 5. Data Explorer
+            </li>
+            <li class="nav-item" onclick="switchPage('page-sustainability')">
+                <i class="fa-solid fa-earth-americas"></i> 6. Sustainability
+            </li>
+            <li class="nav-item" onclick="switchPage('page-about')">
+                <i class="fa-solid fa-circle-info"></i> 7. Methodology
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- ========================================== -->
+        <!-- PAGE 1: ML Model Explanation & Accuracy    -->
+        <!-- ========================================== -->
+        <div id="page-model" class="page active">
+            <div class="page-header">
+                <h1 class="page-title">Model Performance & Selection</h1>
+                <p class="page-subtitle">A deep dive into the Machine Learning architecture powering Agro Mind AI.</p>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 2rem;">
+                <div class="glass-card metric-card">
+                    <i class="fa-solid fa-bullseye"
+                        style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <div class="metric-value">99.3%</div>
+                    <div class="metric-label">Crop Recommendation Accuracy</div>
+                    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">Achieved using
+                        <strong>Random Forest Classifier</strong> trained on comprehensive soil (N,P,K,pH) and climate
+                        factors across 22 crops.
+                    </p>
+                </div>
+                <div class="glass-card metric-card">
+                    <i class="fa-solid fa-chart-area"
+                        style="font-size: 2rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <div class="metric-value">0.989</div>
+                    <div class="metric-label">Yield Prediction R² Score</div>
+                    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">Achieved using
+                        <strong>K-Nearest Neighbors (KNN) Regressor</strong>, accurately mapping historical production
+                        tonnages to environmental features.
+                    </p>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin-bottom: 1rem;">Why these models?</h3>
+                <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">
+                    While Deep Learning models (ANN, LSTM, DNN) were tested, they achieved slightly lower accuracies
+                    (~96-98%) on this tabular dataset compared to ensemble Tree methods (Random Forest) and
+                    instance-based learning (KNN). The selected models provide near-instant inference times while
+                    maintaining extreme precision, making them ideal for this real-time web dashboard.
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 2: Crop Recommendation & Simulation   -->
+        <!-- ========================================== -->
+        <div id="page-rec" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Crop Recommendation</h1>
+                <p class="page-subtitle">Input current farm conditions for AI analysis, and optionally simulate climate
+                    change impacts.</p>
+            </div>
+
+            <div class="grid-2">
+                <!-- Data Entry Form -->
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+                        Soil & Climate Input</h3>
+                    <form id="recForm">
+                        <div class="grid-2" style="gap: 1rem;">
+                            <div class="input-group">
+                                <label>Nitrogen (N)</label>
+                                <input type="number" id="f_n" required step="any" min="0" max="140" value="104">
+                            </div>
+                            <div class="input-group">
+                                <label>Phosphorus (P)</label>
+                                <input type="number" id="f_p" required step="any" min="5" max="145" value="18">
+                            </div>
+                            <div class="input-group">
+                                <label>Potassium (K)</label>
+                                <input type="number" id="f_k" required step="any" min="5" max="205" value="30">
+                            </div>
+                            <div class="input-group">
+                                <label>pH Level</label>
+                                <input type="number" id="f_ph" required step="any" min="3.5" max="10" value="6.7">
+                            </div>
+                            <div class="input-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" id="f_temp" required step="any" min="8" max="45" value="23.6">
+                            </div>
+                            <div class="input-group">
+                                <label>Humidity (%)</label>
+                                <input type="number" id="f_hum" required step="any" min="14" max="100" value="60.3">
+                            </div>
+                            <div class="input-group" style="grid-column: 1 / -1;">
+                                <label>Rainfall (mm)</label>
+                                <input type="number" id="f_rain" required step="any" min="20" max="300" value="140.9">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="margin-top: 1rem;" id="btn-rec">
+                            <span class="btn-text">Generate Recommendation</span>
+                            <div class="loader"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Climate Change Simulation -->
+                <div class="glass-card" style="opacity: 0.5; pointer-events: none; transition: opacity 0.5s;"
+                    id="simulationPanel">
+                    <h3
+                        style="margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; color: #f59e0b;">
+                        <i class="fa-solid fa-temperature-arrow-up"></i> Climate Change Simulator
+                    </h3>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">Adjust future climate
+                        models to see how your recommendation and yield would shift under harsher conditions.</p>
+
+                    <div class="sim-slider-container">
+                        <div style="display:flex; justify-content: space-between;">
+                            <label style="font-size: 0.9rem; font-weight: 600;">Simulated Temp Drift (°C)</label>
+                            <span id="simTempVal" style="color:var(--primary); font-weight:bold;">+2.0 °C</span>
+                        </div>
+                        <input type="range" class="slider" id="simTempSlide" min="-5" max="5" step="0.5" value="2.0">
+                    </div>
+
+                    <div class="sim-slider-container">
+                        <div style="display:flex; justify-content: space-between;">
+                            <label style="font-size: 0.9rem; font-weight: 600;">Simulated Rainfall Drift (%)</label>
+                            <span id="simRainVal" style="color:var(--primary); font-weight:bold;">-15 %</span>
+                        </div>
+                        <input type="range" class="slider" id="simRainSlide" min="-50" max="50" step="5" value="-15">
+                    </div>
+
+                    <button class="btn-primary" onclick="runSimulation()"
+                        style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        Run Simulation
+                    </button>
+
+                    <div class="sim-results" id="simResultsDiv" style="display:none;">
+                        <div class="sim-side">
+                            <div class="sim-label">Current Climate</div>
+                            <div class="sim-val" id="sr_orig_crop">-</div>
+                            <div style="color:var(--text-muted); font-size: 0.9rem;"><span id="sr_orig_yield">0</span>
+                                t/ha</div>
+                        </div>
+                        <div class="sim-vs">VS</div>
+                        <div class="sim-side">
+                            <div class="sim-label" style="color: #f59e0b;">Simulated Climate</div>
+                            <div class="sim-val" id="sr_sim_crop" style="color:#f59e0b;">-</div>
+                            <div style="color:var(--text-muted); font-size: 0.9rem;"><span id="sr_sim_yield">0</span>
+                                t/ha</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Standard Result -->
+            <div id="standardResult" class="glass-card"
+                style="margin-top: 2rem; text-align: center; display: none; background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">
+                <h2
+                    style="font-size: 1.2rem; text-transform:uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 0.5rem;">
+                    Optimal Crop</h2>
+                <div id="mainCrop"
+                    style="font-size: 4rem; font-weight: 800; color: var(--primary); font-family: 'Outfit'; text-transform: capitalize; margin-bottom: 0.5rem;">
+                    Coffee</div>
+
+                <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem;">
+                    <button class="btn-primary" style="width: auto; padding: 0.5rem 1.5rem; font-size: 0.9rem;"
+                        onclick="goToYieldPrediction()">
+                        Calculate Yield <i class="fa-solid fa-chart-line"></i>
+                    </button>
+                    <button class="btn-primary"
+                        style="width: auto; padding: 0.5rem 1.5rem; font-size: 0.9rem; background: transparent; border: 1px solid var(--primary); color: white;"
+                        onclick="switchPage('page-sustainability'); loadSustainabilityData();">
+                        Sustainability Report <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 3: Yield Prediction (Standalone)      -->
+        <!-- ========================================== -->
+        <div id="page-yield" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Standalone Yield Prediction</h1>
+                <p class="page-subtitle">Calculate potential production for a specific crop choice.</p>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+                        Target Crop & Climate</h3>
+                    <form id="yieldForm">
+                        <div class="input-group" style="margin-bottom: 1.5rem;">
+                            <label>Crop Selection</label>
+                            <select id="y_crop" required>
+                                <option value="rice">Rice</option>
+                                <option value="maize">Maize</option>
+                                <option value="chickpea">Chickpea</option>
+                                <option value="kidneybeans">Kidneybeans</option>
+                                <option value="pigeonpeas">Pigeonpeas</option>
+                                <option value="mothbeans">Mothbeans</option>
+                                <option value="mungbean">Mungbean</option>
+                                <option value="blackgram">Blackgram</option>
+                                <option value="lentil">Lentil</option>
+                                <option value="pomegranate">Pomegranate</option>
+                                <option value="banana">Banana</option>
+                                <option value="mango">Mango</option>
+                                <option value="grapes">Grapes</option>
+                                <option value="watermelon">Watermelon</option>
+                                <option value="muskmelon">Muskmelon</option>
+                                <option value="apple">Apple</option>
+                                <option value="orange">Orange</option>
+                                <option value="papaya">Papaya</option>
+                                <option value="coconut">Coconut</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="jute">Jute</option>
+                                <option value="coffee">Coffee</option>
+                            </select>
+                        </div>
+
+                        <div class="grid-2" style="gap: 1rem;">
+                            <div class="input-group">
+                                <label>Nitrogen (N)</label>
+                                <input type="number" id="y_n" required step="any" min="0" max="140" value="104">
+                            </div>
+                            <div class="input-group">
+                                <label>Phosphorus (P)</label>
+                                <input type="number" id="y_p" required step="any" min="5" max="145" value="18">
+                            </div>
+                            <div class="input-group">
+                                <label>Potassium (K)</label>
+                                <input type="number" id="y_k" required step="any" min="5" max="205" value="30">
+                            </div>
+                            <div class="input-group">
+                                <label>pH Level</label>
+                                <input type="number" id="y_ph" required step="any" min="3.5" max="10" value="6.7">
+                            </div>
+                            <div class="input-group">
+                                <label>Temperature (°C)</label>
+                                <input type="number" id="y_temp" required step="any" min="8" max="45" value="23.6">
+                            </div>
+                            <div class="input-group">
+                                <label>Humidity (%)</label>
+                                <input type="number" id="y_hum" required step="any" min="14" max="100" value="60.3">
+                            </div>
+                            <div class="input-group" style="grid-column: 1 / -1;">
+                                <label>Rainfall (mm)</label>
+                                <input type="number" id="y_rain" required step="any" min="20" max="300" value="140.9">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary" style="margin-top: 1rem;" id="btn-yield">
+                            <span class="btn-text">Predict Yield</span>
+                            <div class="loader"></div>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-card" id="yieldResultCard"
+                    style="display: none; height: fit-content; text-align: center; border-color: var(--primary);">
+                    <i class="fa-solid fa-seedling"
+                        style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                    <h2 style="font-size: 1.2rem; color: var(--text-muted); text-transform: uppercase;">Estimated
+                        Production</h2>
+                    <div
+                        style="font-size: 4rem; font-weight: 800; color: white; font-family: 'Outfit'; margin: 1rem 0;">
+                        <span id="standaloneYieldVal">0</span> <span
+                            style="font-size: 1.5rem; color: var(--text-muted);">t/ha</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 4: Crop Rotation Planner              -->
+        <!-- ========================================== -->
+        <div id="page-rotation" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Crop Rotation Planner</h1>
+                <p class="page-subtitle">Maintain soil integrity by selecting synergistic follow-up crops.</p>
+            </div>
+            <div class="glass-card" id="rotationEmpty">
+                <p style="text-align:center; color: var(--text-muted);">Please generate a crop recommendation first.</p>
+            </div>
+            <div class="grid-3" id="rotationContent" style="display:none;">
+                <div class="glass-card" style="text-align:center;">
+                    <h4 style="color:var(--text-muted); margin-bottom: 1rem;">Season 1 (Current)</h4>
+                    <i class="fa-solid fa-seedling" style="font-size: 3rem; color: #3b82f6; margin-bottom:1rem;"></i>
+                    <h2 id="rot1" style="text-transform: capitalize; color: white;">-</h2>
+                </div>
+                <div class="glass-card"
+                    style="text-align:center; border-color: var(--primary); background: rgba(16, 185, 129, 0.05);">
+                    <h4 style="color:var(--text-muted); margin-bottom: 1rem;">Season 2 (Recommended)</h4>
+                    <i class="fa-solid fa-leaf" style="font-size: 3rem; color: var(--primary); margin-bottom:1rem;"></i>
+                    <h2 id="rot2" style="text-transform: capitalize; color: var(--primary-light);">Legumes</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">To replenish nitrogen.
+                    </p>
+                </div>
+                <div class="glass-card" style="text-align:center;">
+                    <h4 style="color:var(--text-muted); margin-bottom: 1rem;">Season 3</h4>
+                    <i class="fa-solid fa-wheat-awn" style="font-size: 3rem; color: #f59e0b; margin-bottom:1rem;"></i>
+                    <h2 id="rot3" style="text-transform: capitalize; color: white;">Cereals</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">Deep rooting structure.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 5: Data Explorer                      -->
+        <!-- ========================================== -->
+        <div id="page-data" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Data Explorer</h1>
+                <p class="page-subtitle">Visualizing optimal nutrient values across different crop families.</p>
+            </div>
+            <div class="glass-card">
+                <canvas id="nutrientChart" height="100"></canvas>
+            </div>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">Aggregated
+                averages from the Comprehensive Dataset.</p>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 6: Model Performance & Sustainability -->
+        <!-- ========================================== -->
+        <div id="page-sustainability" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Sustainability Report</h1>
+                <p class="page-subtitle">Environmental footprint analysis and soil health grading for your recommended
+                    crop.</p>
+            </div>
+
+            <div id="susEmpty" class="glass-card">
+                <p style="text-align:center; color: var(--text-muted);">Run a prediction on Page 2 first to generate a
+                    report.</p>
+            </div>
+
+            <div id="susContent" style="display:none;">
+
+                <h2 style="margin-bottom: 1.5rem; font-weight: 600; font-family: 'Outfit';">Crop Profile: <span
+                        id="susCropName" style="color:var(--primary); text-transform:capitalize;">-</span></h2>
+
+                <div class="grid-3" style="margin-bottom: 2rem;">
+                    <div class="glass-card"
+                        style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                        <h4 style="color:var(--text-muted); margin-bottom: 1rem;">Eco-Rating</h4>
+                        <div id="ecoRating"
+                            style="font-size: 4rem; font-weight: 800; font-family: 'Outfit'; color: #10b981;">A</div>
+                        <p style="font-size: 0.9rem; text-align:center; margin-top:1rem; color:var(--text-muted);"
+                            id="ecoTip">Great for the environment.</p>
+                    </div>
+
+                    <div class="glass-card">
+                        <h4 style="color:var(--text-muted); margin-bottom: 1.5rem;">Resource Demand</h4>
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+                                <span>Water Usage</span>
+                                <span id="demandWater" style="font-weight:bold; color:#3b82f6;">Medium</span>
+                            </div>
+                            <div style="height:4px; background:rgba(255,255,255,0.1); border-radius:2px;">
+                                <div style="width:50%; height:100%; background:#3b82f6; border-radius:2px;"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+                                <span>Fertilizer Reliance</span>
+                                <span id="demandFert" style="font-weight:bold; color:#f59e0b;">High</span>
+                            </div>
+                            <div style="height:4px; background:rgba(255,255,255,0.1); border-radius:2px;">
+                                <div style="width:80%; height:100%; background:#f59e0b; border-radius:2px;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card"
+                        style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                        <h4 style="color:var(--text-muted); margin-bottom: 1rem;">Sustainability Score</h4>
+                        <div style="position:relative; width: 120px; height: 120px;">
+                            <!-- Simple pure CSS circle -->
+                            <svg viewBox="0 0 36 36" style="width:100%; height:100%; transform: rotate(-90deg);">
+                                <path style="fill:none; stroke:rgba(255,255,255,0.1); stroke-width:3"
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path id="susScoreCircle"
+                                    style="fill:none; stroke:#10b981; stroke-width:3; stroke-dasharray: 80, 100;"
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div id="susScoreNum"
+                                style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size: 2rem; font-weight:800; font-family:'Outfit';">
+                                80</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">
+                        Soil Health Report Card</h3>
+                    <div class="report-grid" id="soilReportGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- PAGE 7: About / Methodology                -->
+        <!-- ========================================== -->
+        <div id="page-about" class="page">
+            <div class="page-header">
+                <h1 class="page-title">Methodology</h1>
+                <p class="page-subtitle">The science behind Agro Mind AI.</p>
+            </div>
+            <div class="glass-card" style="line-height: 1.8;">
+                <p style="margin-bottom: 1.5rem;">
+                    Agriculture remains the predominant livelihood provider... This research focuses on leveraging
+                    machine learning (ML) and deep learning (DL) models to address challenges due to climate change,
+                    water scarcity, and land degradation through crop recommendation and yield prediction.
+                </p>
+                <ul style="margin-left: 1.5rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                    <li><strong>Datasets:</strong> Comprehensive combination of crop factors (pH, N, P, K, rainfall,
+                        etc) and historical production tonnage.</li>
+                    <li><strong>Machine Learning:</strong> Random Forest Classifier (99.3%) and KNN Regressor (0.985
+                        R2).</li>
+                    <li><strong>Deep Learning:</strong> Explored ANN, LSTM, and DNN architectures ensuring exhaustive
+                        architectural search.</li>
+                </ul>
+                <p>
+                    <em>Integration of these models helps farmers make data-driven decisions related to crop selection
+                        and yield, eventually resulting in increased productivity and sustainability.</em>
+                </p>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        function switchPage(pageId, eventObj) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+
+            if (eventObj && eventObj.currentTarget) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                eventObj.currentTarget.classList.add('active');
+            } else if (window.event && window.event.currentTarget) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                window.event.currentTarget.classList.add('active');
+            }
+
+            if (pageId === 'page-data') initChart();
+            if (pageId === 'page-sustainability' && currentCrop) loadSustainabilityData();
+            if (pageId === 'page-rotation' && currentCrop) loadRotationData();
+        }
+
+        // --- Global State ---
+        let currentBaseData = null;
+        let currentCrop = null;
+
+        const API_URL = "http://127.0.0.1:5002";
+
+        // --- Page 2: Recommendation Form Submit ---
+        document.getElementById('recForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = document.getElementById('btn-rec');
+            const btnText = btn.querySelector('.btn-text');
+            const loader = btn.querySelector('.loader');
+
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+
+            currentBaseData = {
+                N: parseFloat(document.getElementById('f_n').value),
+                P: parseFloat(document.getElementById('f_p').value),
+                K: parseFloat(document.getElementById('f_k').value),
+                ph: parseFloat(document.getElementById('f_ph').value),
+                temperature: parseFloat(document.getElementById('f_temp').value),
+                humidity: parseFloat(document.getElementById('f_hum').value),
+                rainfall: parseFloat(document.getElementById('f_rain').value),
+                Area: 'India',
+                Year: 2024
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentBaseData)
+                });
+                const data = await res.json();
+
+                if (data.recommended_crop) {
+                    currentCrop = data.recommended_crop;
+                    document.getElementById('mainCrop').innerText = currentCrop;
+                    document.getElementById('standardResult').style.display = 'block';
+
+                    // Enable Simulation Panel
+                    const simPanel = document.getElementById('simulationPanel');
+                    simPanel.style.opacity = '1';
+                    simPanel.style.pointerEvents = 'auto';
+
+                    // Update Rotation Planner Display
+                    loadRotationData();
+                }
+
+            } catch (err) {
+                console.error("Javascript or Network Error: ", err);
+                alert("Error connecting to API. Is the Python server running on port 5002? Check console for details.");
+            } finally {
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        });
+
+        // --- Crop Rotation Logic ---
+        function loadRotationData() {
+            if (!currentCrop) return;
+            document.getElementById('rotationEmpty').style.display = 'none';
+            document.getElementById('rotationContent').style.display = 'grid';
+
+            document.getElementById('rot1').innerText = currentCrop;
+
+            const rotations = {
+                'rice': { r2: 'Legumes (Mungbean)', r2_desc: 'To fix nitrogen after heavy depletion.', r3: 'Wheat', r3_desc: 'Standard sequential cereal.' },
+                'maize': { r2: 'Soybeans/Legumes', r2_desc: 'To restore soil nitrogen levels.', r3: 'Cover Crops', r3_desc: 'To prevent soil erosion.' },
+                'chickpea': { r2: 'Wheat/Barley', r2_desc: 'Benefits from nitrogen fixed by chickpea.', r3: 'Mustard', r3_desc: 'Disease break crop.' },
+                'cotton': { r2: 'Peanuts/Legumes', r2_desc: 'Breaks pest cycles and adds nitrogen.', r3: 'Sorghum', r3_desc: 'Deep roots improve soil structure.' },
+                'coffee': { r2: 'Shade Trees', r2_desc: 'Provides organic matter and shade.', r3: 'Cover Crops (Mucuna)', r3_desc: 'Weed suppression.' },
+                'apple': { r2: 'Berries/Shrubs', r2_desc: 'Orchard understory diversification.', r3: 'Leguminous Cover', r3_desc: 'Soil health building.' }
+            };
+
+            const defRot = { r2: 'Legumes', r2_desc: 'To replenish nitrogen.', r3: 'Cereals', r3_desc: 'Deep rooting structure.' };
+            const rot = rotations[currentCrop.toLowerCase()] || defRot;
+
+            document.getElementById('rot2').innerText = rot.r2;
+            document.getElementById('rot2').nextElementSibling.innerText = rot.r2_desc;
+
+            document.getElementById('rot3').innerText = rot.r3;
+            document.getElementById('rot3').nextElementSibling.innerText = rot.r3_desc;
+        }
+
+        // --- Climate Simulation Sliders ---
+        const tempSlide = document.getElementById('simTempSlide');
+        const rainSlide = document.getElementById('simRainSlide');
+
+        tempSlide.addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value);
+            document.getElementById('simTempVal').innerText = val > 0 ? `+${val} °C` : `${val} °C`;
+        });
+
+        rainSlide.addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value);
+            document.getElementById('simRainVal').innerText = val > 0 ? `+${val} %` : `${val} %`;
+        });
+
+        async function runSimulation() {
+            if (!currentBaseData) return;
+
+            let tempDrift = parseFloat(tempSlide.value);
+            let rainDriftPct = parseFloat(rainSlide.value);
+
+            let simPayload = {
+                base_data: currentBaseData,
+                sim_temperature: currentBaseData.temperature + tempDrift,
+                sim_rainfall: currentBaseData.rainfall * (1 + (rainDriftPct / 100))
+            };
+
+            const btn = (window.event && window.event.currentTarget) ? window.event.currentTarget : document.querySelector('button[onclick="runSimulation()"]');
+            let originalText = btn ? btn.innerText : 'Run Simulation';
+            if (btn) btn.innerText = "Simulating...";
+
+            try {
+                const res = await fetch(`${API_URL}/simulate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(simPayload)
+                });
+                const data = await res.json();
+
+                document.getElementById('simResultsDiv').style.display = 'flex';
+                document.getElementById('sr_orig_crop').innerText = data.original.crop;
+                document.getElementById('sr_orig_yield').innerText = data.original.yield.toFixed(1);
+
+                document.getElementById('sr_sim_crop').innerText = data.simulated.crop;
+                document.getElementById('sr_sim_yield').innerText = data.simulated.yield.toFixed(1);
+
+            } catch (err) {
+                console.error(err);
+            } finally {
+                btn.innerText = originalText;
+            }
+        }
+
+        // --- Sustainability Page Logic ---
+        async function loadSustainabilityData() {
+            if (!currentCrop) return;
+            document.getElementById('susEmpty').style.display = 'none';
+            document.getElementById('susContent').style.display = 'block';
+
+            document.getElementById('susCropName').innerText = currentCrop;
+
+            try {
+                const res = await fetch(`${API_URL}/sustainability?crop=${currentCrop}&n=${currentBaseData.N}&p=${currentBaseData.P}&k=${currentBaseData.K}&ph=${currentBaseData.ph}`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                // Eco Rating
+                let ratingEl = document.getElementById('ecoRating');
+                ratingEl.innerText = data.eco_rating;
+                let color = data.eco_rating.includes('A') ? '#10b981' : (data.eco_rating.includes('B') ? '#f59e0b' : '#ef4444');
+                ratingEl.style.color = color;
+                document.getElementById('ecoTip').innerText = data.custom_tip;
+
+                // Demands
+                document.getElementById('demandWater').innerText = data.water_demand;
+                document.getElementById('demandFert').innerText = data.fertilizer_demand;
+
+                // Score dial
+                document.getElementById('susScoreNum').innerText = data.sustainability_score;
+                document.getElementById('susScoreCircle').style.strokeDasharray = `${data.sustainability_score}, 100`;
+
+                // Soil Report
+                const grid = document.getElementById('soilReportGrid');
+                grid.innerHTML = '';
+
+                for (let key in data.soil_health_report) {
+                    let d = data.soil_health_report[key];
+                    let card = document.createElement('div');
+                    card.className = `report-item grade-${d.grade}`;
+                    card.innerHTML = `
+                        <div class="report-header">
+                            <span class="report-name">${key} <span style="font-weight:400; font-size:0.8rem; color:var(--text-muted)">(${d.value})</span></span>
+                            <span class="report-grade">${d.status} [${d.grade}]</span>
+                        </div>
+                        <div class="report-advice">${d.advice}</div>
+                    `;
+                    grid.appendChild(card);
+                }
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+
+        // --- Data Explorer Chart ---
+        let chartInstance = null;
+        function initChart() {
+            if (chartInstance) return;
+            const ctx = document.getElementById('nutrientChart').getContext('2d');
+
+            // Dummy aggregated data for visual explorer
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Rice', 'Maize', 'Chickpea', 'Kidneybeans', 'Pigeonpeas', 'Mothbeans', 'Coffee', 'Cotton'],
+                    datasets: [
+                        { label: 'Nitrogen (N) avg', data: [80, 78, 40, 20, 20, 22, 100, 117], backgroundColor: '#10b981' },
+                        { label: 'Phosphorus (P) avg', data: [48, 48, 68, 68, 68, 48, 29, 46], backgroundColor: '#3b82f6' },
+                        { label: 'Potassium (K) avg', data: [40, 20, 80, 20, 20, 20, 30, 20], backgroundColor: '#f59e0b' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#fff' } }
+                    }
+                }
+            });
+        }
+
+        // --- Custom Yield Prediction Logic ---
+        function goToYieldPrediction() {
+            switchPage('page-yield');
+            if (currentBaseData && currentCrop) {
+                let cropVal = currentCrop.toLowerCase();
+                let select = document.getElementById('y_crop');
+                // Ensure option exists, though our hardcoded list covers the dataset
+                if ([...select.options].some(o => o.value === cropVal)) {
+                    select.value = cropVal;
+                }
+                document.getElementById('y_n').value = currentBaseData.N;
+                document.getElementById('y_p').value = currentBaseData.P;
+                document.getElementById('y_k').value = currentBaseData.K;
+                document.getElementById('y_ph').value = currentBaseData.ph;
+                document.getElementById('y_temp').value = currentBaseData.temperature;
+                document.getElementById('y_hum').value = currentBaseData.humidity;
+                document.getElementById('y_rain').value = currentBaseData.rainfall;
+            }
+        }
+
+        document.getElementById('yieldForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btnText = document.querySelector('#btn-yield .btn-text');
+            const loader = document.querySelector('#btn-yield .loader');
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+
+            let payload = {
+                crop: document.getElementById('y_crop').value,
+                N: parseFloat(document.getElementById('y_n').value),
+                P: parseFloat(document.getElementById('y_p').value),
+                K: parseFloat(document.getElementById('y_k').value),
+                ph: parseFloat(document.getElementById('y_ph').value),
+                temperature: parseFloat(document.getElementById('y_temp').value),
+                humidity: parseFloat(document.getElementById('y_hum').value),
+                rainfall: parseFloat(document.getElementById('y_rain').value),
+                Area: 'India',
+                Year: 2024
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/predict_yield`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                document.getElementById('yieldResultCard').style.display = 'block';
+                document.getElementById('standaloneYieldVal').innerText = parseFloat(data.predicted_yield_tons_per_ha).toFixed(1);
+
+                // Keep global state somewhat updated if they change sliders here and want to run sustainability? 
+                // The user only asked for standalone yield here.
+            } catch (err) {
+                alert("Error connecting to API. Is the Python server running on port 5002?");
+            } finally {
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+
+</html>

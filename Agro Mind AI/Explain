@@ -1,0 +1,43 @@
+Agro Mind AI is a local web app that helps farmers choose the best crop and estimate yield using machine learning. You type soil and weather values, it recommends a crop, predicts yield, and also shows sustainability and soil health advice.
+
+How the project runs (end-to-end)
+
+Backend API (FastAPI): app.py loads pre-trained ML models from models when the server starts.
+Frontend UI: index.html is a static dashboard. It calls the backend using fetch() (API URL is set to http://127.0.0.1:5002).
+Data flow: User inputs soil + climate -> frontend sends data -> API predicts crop + yield -> UI displays results.
+How to run it (simple steps)
+
+Create and activate a virtual environment, then install dependencies (see README.md).
+Start the backend API:
+python -m uvicorn api.app:app --reload --port 5002
+Open index.html in a browser.
+Fill values and click “Generate Recommendation”.
+What the backend actually does
+
+Crop recommendation: Random Forest model uses N, P, K, pH, temperature, humidity, rainfall.
+Yield prediction: KNN regressor uses the same numeric inputs plus one-hot crop/area features from yield_features.joblib.
+Units: Yield is converted from kg/ha to tons/ha (t/ha).
+Endpoints (all in app.py):
+POST /predict -> crop + yield
+POST /simulate -> compares base vs climate-changed values
+POST /sustainability -> eco score + soil report (heuristic rules)
+POST /predict_yield -> yield for a user-selected crop
+What the frontend shows
+
+7 pages in one dashboard: model explanation, crop recommendation, yield prediction, crop rotation, data explorer, sustainability report, and methodology.
+Simulation sliders change temperature and rainfall and call /simulate.
+Crop rotation and sustainability are rule-based (not ML).
+Data explorer chart is a static visual example.
+How it is different from other projects
+
+Not just crop recommendation: it also predicts yield, simulates climate change impact, and shows sustainability + soil health.
+Uses two specialized models (Random Forest for classification, KNN for regression) instead of one model for everything.
+Real-time interaction: a dashboard with sliders, visuals, and direct API calls.
+Practical focus: output is in tons/ha, and includes eco tips and soil grading.
+Lightweight and local: runs fully on a laptop with pre-trained models, no cloud needed.
+Key assumptions and limitations (good for viva)
+
+Models are pre-trained and loaded from joblib files; training code is not in the repo.
+Sustainability report and crop rotation are heuristic (rule-based), not ML.
+Area is fixed to “India” and Year to 2024 unless you edit inputs.
+The yield model needs the same feature list it was trained with, so missing features are filled as 0.
